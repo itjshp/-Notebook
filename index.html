@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <title>Notebook Valuation Desktop v0.2</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    :root{
+      --navy:#0f172a;--navy2:#172554;--blue:#2563eb;--blue2:#dbeafe;
+      --green:#15803d;--green2:#dcfce7;--amber:#b45309;--amber2:#fef3c7;
+      --red:#b91c1c;--red2:#fee2e2;--slate:#475569;--line:#e2e8f0;
+      --bg:#f1f5f9;--card:#fff;--muted:#64748b;--shadow:0 12px 35px rgba(15,23,42,.08);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;font-family:"Noto Sans Thai","Leelawadee UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--navy);line-height:1.5}
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer}
+    .appbar{position:sticky;top:0;z-index:50;background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;box-shadow:0 6px 20px rgba(15,23,42,.22)}
+    .appbar-inner{max-width:1440px;margin:auto;padding:14px 22px;display:flex;align-items:center;gap:16px}
+    .logo{display:grid;place-items:center;width:43px;height:43px;border-radius:13px;background:rgba(255,255,255,.12);font-size:23px}
+    .brand{min-width:0}
+    .brand h1{font-size:18px;line-height:1.2;margin:0}
+    .brand p{margin:2px 0 0;color:#bfdbfe;font-size:12px}
+    .top-actions{margin-left:auto;display:flex;gap:8px}
+    .ghost-light{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;border-radius:10px;padding:8px 12px}
+    .tabs{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:71px;z-index:40}
+    .tabs-inner{max-width:1440px;margin:auto;padding:0 20px;display:flex;gap:4px;overflow-x:auto}
+    .tab{border:0;background:transparent;color:var(--slate);padding:14px 16px;border-bottom:3px solid transparent;white-space:nowrap;font-weight:700}
+    .tab.active{color:var(--blue);border-bottom-color:var(--blue)}
+    .page{display:none;max-width:1440px;margin:auto;padding:22px}
+    .page.active{display:block}
+    .layout{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(340px,.68fr);gap:20px;align-items:start}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+    .card-head{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+    .card-head h2,.card-head h3{margin:0;font-size:17px}
+    .card-body{padding:20px}
+    .section-title{display:flex;align-items:center;gap:8px;margin:4px 0 14px;font-size:15px}
+    .step{display:inline-grid;place-items:center;width:26px;height:26px;background:var(--blue2);color:var(--blue);border-radius:8px;font-weight:800;font-size:13px}
+    .form-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+    .field{grid-column:span 4}
+    .field.w6{grid-column:span 6}.field.w8{grid-column:span 8}.field.w12{grid-column:1/-1}
+    label{display:block;font-size:12px;font-weight:800;color:var(--slate);margin-bottom:6px}
+    input,select,textarea{width:100%;border:1px solid #cbd5e1;border-radius:11px;padding:10px 11px;background:#fff;color:var(--navy);outline:none;transition:.18s}
+    input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+    input[readonly]{background:#f8fafc;color:var(--muted)}
+    .hint{font-size:11px;color:var(--muted);margin-top:5px}
+    .divider{height:1px;background:var(--line);margin:22px 0}
+    .auto-box{display:flex;align-items:center;gap:10px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:13px;padding:12px 14px}
+    .auto-box strong{display:block;font-size:13px}.auto-box span{display:block;color:#475569;font-size:12px}
+    .auto-box button{margin-left:auto}
+    .btn{border:0;border-radius:11px;padding:10px 15px;font-weight:800}
+    .btn-primary{background:var(--blue);color:#fff}
+    .btn-primary:hover{filter:brightness(.96)}
+    .btn-secondary{background:#e2e8f0;color:var(--navy)}
+    .btn-green{background:var(--green);color:#fff}
+    .btn-danger{background:#fff;color:var(--red);border:1px solid #fecaca}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+    .actions .btn-primary{min-width:190px}
+    .check-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .check-item{display:flex;align-items:flex-start;gap:9px;padding:11px;border:1px solid var(--line);border-radius:12px;background:#fff}
+    .check-item input{width:auto;margin-top:3px}
+    .check-item b{display:block;font-size:12px}.check-item span{font-size:11px;color:var(--muted)}
+    details{border:1px solid var(--line);border-radius:13px;background:#f8fafc}
+    details summary{padding:12px 14px;font-weight:800;cursor:pointer}
+    details .details-body{padding:0 14px 14px}
+    .result-card{position:sticky;top:133px;overflow:hidden}
+    .result-top{background:linear-gradient(135deg,#eff6ff,#f8fafc);padding:20px;border-bottom:1px solid var(--line)}
+    .result-label{font-size:12px;color:var(--muted);font-weight:800}
+    .decision{display:inline-flex;align-items:center;gap:7px;margin-top:8px;border-radius:999px;padding:7px 11px;font-weight:900;font-size:13px}
+    .decision.good{color:var(--green);background:var(--green2)}
+    .decision.warn{color:var(--amber);background:var(--amber2)}
+    .decision.bad{color:var(--red);background:var(--red2)}
+    .machine-name{font-size:18px;font-weight:900;margin:12px 0 2px}
+    .machine-sub{font-size:12px;color:var(--muted)}
+    .result-body{padding:18px}
+    .market-box{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:13px;padding:12px 14px;margin-bottom:12px}
+    .market-box span{font-size:12px;color:var(--muted)}.market-box strong{font-size:17px}
+    .price-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+    .price-card{border-radius:15px;padding:14px;border:1px solid}
+    .price-card.buy{border-color:#bbf7d0;background:#f0fdf4}
+    .price-card.pawn{border-color:#bfdbfe;background:#eff6ff}
+    .price-card small{font-weight:800;color:var(--slate)}
+    .price-card .max{font-size:26px;font-weight:950;letter-spacing:-.5px;margin-top:4px}
+    .price-card .range{font-size:11px;color:var(--muted)}
+    .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+    .metric{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+    .metric span{display:block;color:var(--muted);font-size:10px}.metric strong{font-size:14px}
+    .reason-box{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+    .reason-box h4{font-size:12px;margin:0 0 8px}
+    .reason-box ul{margin:0;padding-left:18px;color:var(--slate);font-size:12px}
+    .warning{margin-top:13px;padding:10px 12px;border-radius:11px;background:#fff7ed;color:#9a3412;font-size:11px;border:1px solid #fed7aa}
+    .empty{color:var(--muted);text-align:center;padding:25px 15px}
+    .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+    .toolbar input{max-width:340px}
+    .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:13px}
+    table{width:100%;border-collapse:collapse;min-width:900px;background:#fff}
+    th{position:sticky;top:0;background:var(--navy);color:#fff;padding:10px;text-align:left;font-size:12px}
+    td{padding:10px;border-bottom:1px solid var(--line);font-size:12px;vertical-align:top}
+    tr:hover td{background:#f8fafc}
+    .status-pill{display:inline-block;border-radius:999px;padding:4px 8px;font-weight:800;font-size:10px}
+    .status-pill.good{background:var(--green2);color:var(--green)}
+    .status-pill.mid{background:var(--amber2);color:var(--amber)}
+    .status-pill.bad{background:var(--red2);color:var(--red)}
+    .settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:900px}
+    .setting{border:1px solid var(--line);border-radius:13px;padding:14px}
+    .setting h4{margin:0 0 10px}
+    .footer-note{color:var(--muted);font-size:11px;margin-top:14px}
+    .toast{position:fixed;right:20px;bottom:20px;z-index:100;background:var(--navy);color:#fff;padding:12px 16px;border-radius:12px;box-shadow:var(--shadow);opacity:0;transform:translateY(15px);pointer-events:none;transition:.25s}
+    .toast.show{opacity:1;transform:none}
+    .mobile-calc{display:none}
+    @media(max-width:980px){
+      .layout{grid-template-columns:1fr}
+      .result-card{position:static}
+      .field{grid-column:span 6}
+      .tabs{top:71px}
+    }
+    @media(max-width:620px){
+      .appbar-inner{padding:11px 14px}.brand h1{font-size:15px}.brand p{display:none}
+      .top-actions{display:none}.tabs{top:65px}.tabs-inner{padding:0 8px}.tab{padding:12px 11px;font-size:12px}
+      .page{padding:12px}.card{border-radius:14px}.card-head,.card-body{padding:15px}
+      .field,.field.w6,.field.w8{grid-column:1/-1}
+      .check-grid,.price-grid,.settings-grid{grid-template-columns:1fr}
+      .metrics{grid-template-columns:1fr 1fr}
+      .actions .btn{flex:1}.result-card{margin-bottom:72px}
+      .mobile-calc{display:block;position:fixed;left:12px;right:12px;bottom:10px;z-index:60}
+      .mobile-calc .btn{width:100%;box-shadow:0 8px 25px rgba(37,99,235,.35);padding:13px}
+    }
+    @media print{
+      .appbar,.tabs,.form-card,.mobile-calc,.result-actions{display:none!important}
+      body,.page{background:#fff;padding:0}
+      .page{display:none!important}.page.active{display:block!important}
+      .layout{display:block}.result-card{position:static;box-shadow:none;border:0}
+    }
+
+    .rule-banner{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}
+    .rule-card{border:1px solid var(--line);border-radius:12px;padding:11px;background:#f8fafc}
+    .rule-card b{display:block;font-size:12px}.rule-card span{font-size:10px;color:var(--muted)}
+    .approval-box{border:1px solid #fde68a;background:#fffbeb;border-radius:13px;padding:13px;margin-top:14px}
+    .approval-box h4{margin:0 0 9px;color:#92400e;font-size:13px}
+    .market-comps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+    .market-comps input{padding:9px}
+    .db-indicator{display:inline-flex;align-items:center;gap:6px;margin-left:8px;font-size:10px;border-radius:999px;padding:4px 8px;background:rgba(255,255,255,.12)}
+    .db-indicator.online{color:#bbf7d0}.db-indicator.fallback{color:#fde68a}
+    .require-pill{display:inline-block;border-radius:999px;padding:4px 8px;font-size:10px;font-weight:900;background:#fef3c7;color:#92400e;margin-top:6px}
+    @media(max-width:620px){.rule-banner{grid-template-columns:1fr}.market-comps{grid-template-columns:1fr 1fr}}
+
+  </style>
+</head>
+<body>
+  <header class="appbar">
+    <div class="appbar-inner">
+      <div class="logo">💻</div>
+      <div class="brand">
+        <h1 id="appTitle">Notebook Valuation Desktop</h1>
+        <p>ระบบประเมินราคารับซื้อและรับจำนำโน้ตบุ๊ก • Desktop v0.2 <span id="dbIndicator" class="db-indicator fallback">● Browser Storage</span></p>
+      </div>
+      <div class="top-actions">
+        <button class="ghost-light" onclick="newEstimate()">＋ รายการใหม่</button>
+        <button class="ghost-light" onclick="window.print()">พิมพ์ใบประเมิน</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <div class="tabs-inner">
+      <button class="tab active" data-page="evaluate">ประเมินราคา</button>
+      <button class="tab" data-page="database">ฐานราคา</button>
+      <button class="tab" data-page="history">ประวัติรายการ</button>
+      <button class="tab" data-page="settings">ตั้งค่า</button>
+    </div>
+  </nav>
+
+  <main id="page-evaluate" class="page active">
+    <div class="layout">
+      <section class="card form-card">
+        <div class="card-head"><h2>กรอกข้อมูลโน้ตบุ๊ก</h2></div>
+        <div class="card-body">
+          <div class="section-title"><span class="step">1</span><b>ข้อมูลรุ่นและสเปก</b></div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="brand">ยี่ห้อ</label>
+              <select id="brand">
+                <option value="">เลือกยี่ห้อ</option>
+                <option>Apple</option><option>Acer</option><option>ASUS</option><option>Dell</option>
+                <option>HP</option><option>Lenovo</option><option>MSI</option><option>Microsoft</option>
+                <option>Huawei</option><option>Samsung</option><option>อื่น ๆ</option>
+              </select>
+            </div>
+            <div class="field w6">
+              <label for="model">รุ่น / Model</label>
+              <input id="model" placeholder="เช่น Latitude 5320, MacBook Air A2337">
+            </div>
+            <div class="field">
+              <label for="year">ปีเครื่องโดยประมาณ</label>
+              <input id="year" type="number" min="2012" max="2030" placeholder="เช่น 2021">
+            </div>
+            <div class="field w6">
+              <label for="cpu">CPU</label>
+              <input id="cpu" placeholder="เช่น Intel Core i5-1135G7 หรือ Apple M1">
+            </div>
+            <div class="field w6">
+              <label for="gpu">GPU / การ์ดจอ</label>
+              <input id="gpu" placeholder="เช่น Intel Iris Xe, RTX 3050">
+            </div>
+            <div class="field">
+              <label for="ram">RAM</label>
+              <select id="ram"><option value="4">4 GB</option><option value="8" selected>8 GB</option><option value="16">16 GB</option><option value="32">32 GB</option><option value="64">64 GB</option></select>
+            </div>
+            <div class="field">
+              <label for="storage">SSD / Storage</label>
+              <select id="storage"><option value="128">128 GB</option><option value="256" selected>256 GB</option><option value="512">512 GB</option><option value="1024">1 TB</option><option value="2048">2 TB</option></select>
+            </div>
+            <div class="field">
+              <label for="storageType">ชนิดไดรฟ์</label>
+              <select id="storageType"><option value="ssd">SSD / NVMe</option><option value="hdd">HDD</option><option value="emmc">eMMC</option></select>
+            </div>
+            <div class="field">
+              <label for="screenSize">ขนาดจอ</label>
+              <select id="screenSize"><option value="">ไม่ระบุ</option><option>11–12 นิ้ว</option><option>13–14 นิ้ว</option><option>15–16 นิ้ว</option><option>17 นิ้วขึ้นไป</option></select>
+            </div>
+            <div class="field">
+              <label for="osFamily">ระบบปฏิบัติการ</label>
+              <select id="osFamily"><option value="windows">Windows</option><option value="macos">macOS</option><option value="linux">Linux / อื่น ๆ</option></select>
+            </div>
+            <div class="field">
+              <label for="osSupport">การรองรับระบบปัจจุบัน</label>
+              <select id="osSupport"><option value="supported">รองรับอย่างเป็นทางการ</option><option value="unknown" selected>ยังไม่ได้ตรวจสอบ</option><option value="unsupported">ไม่รองรับ / ต้องข้ามข้อกำหนด</option></select>
+            </div>
+            <div class="field">
+              <label for="serialNo">Serial Number</label>
+              <input id="serialNo" placeholder="เก็บไว้ตรวจเจ้าของ/ประกัน">
+            </div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="section-title"><span class="step">2</span><b>จัดหมวดราคาอัตโนมัติ</b></div>
+          <div class="auto-box">
+            <div>
+              <strong id="detectedTitle">ยังไม่ได้ตรวจจับหมวด</strong>
+              <span id="detectedDesc">กรอก CPU, GPU และรุ่น แล้วกดตรวจจับอัตโนมัติ</span>
+            </div>
+            <button class="btn btn-secondary" onclick="autoDetect(true)">ตรวจจับ</button>
+          </div>
+          <div class="form-grid" style="margin-top:14px">
+            <div class="field w8">
+              <label for="category">หมวดราคาอ้างอิง</label>
+              <select id="category"></select>
+            </div>
+            <div class="field">
+              <label for="acceptStatus">สถานะรับตามฐาน</label>
+              <input id="acceptStatus" readonly>
+            </div>
+          </div>
+          <div class="rule-banner">
+            <div class="rule-card"><b>สเปกต่ำไม่ปฏิเสธทันที</b><span>ระบบคำนวณเพดานต่ำลงตาม RAM, ไดรฟ์, อายุ และ OS</span></div>
+            <div class="rule-card"><b>รุ่นไม่พบต้องมีราคาเทียบ</b><span>กรอกราคาตลาดอย่างน้อย 3 รายการ และส่งผู้จัดการอนุมัติ</span></div>
+            <div class="rule-card"><b>จุดเสี่ยงหยุดรับ</b><span>ติดล็อก ยืนยันเจ้าของไม่ได้ น้ำเข้า หรือทดสอบไม่ได้</span></div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="section-title"><span class="step">3</span><b>สภาพ แบตเตอรี่ และอุปกรณ์</b></div>
+          <div class="form-grid">
+            <div class="field w6">
+              <label for="condition">สภาพเครื่อง</label>
+              <select id="condition">
+                <option value="A">A: สวยมาก / ครบกล่อง / ไม่มีรอยหนัก</option>
+                <option value="B" selected>B: ใช้งานปกติ / มีรอยทั่วไป</option>
+                <option value="C">C: รอยเยอะ / จอหรือคีย์เริ่มมีปัญหา</option>
+                <option value="D">D: เปิดติดแต่มีจุดเสีย / ซ่อมแน่</option>
+                <option value="E">E: เปิดไม่ติด / ติดล็อก / ทดสอบไม่ได้</option>
+              </select>
+            </div>
+            <div class="field w6">
+              <label for="battery">แบตเตอรี่</label>
+              <select id="battery">
+                <option value="high">มากกว่า 85% / ชาร์จน้อย</option>
+                <option value="normal" selected>70–85%</option>
+                <option value="low">50–69%</option>
+                <option value="bad">ต่ำกว่า 50% / ไม่เก็บไฟ</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="batteryHealth">Battery Health จริง (%)</label>
+              <input id="batteryHealth" type="number" min="0" max="100" placeholder="ถ้าตรวจได้">
+            </div>
+            <div class="field">
+              <label for="cycle">Cycle Count</label>
+              <input id="cycle" type="number" min="0" placeholder="MacBook/รุ่นที่ตรวจได้">
+            </div>
+            <div class="field w6">
+              <label for="warranty">ประกัน</label>
+              <select id="warranty">
+                <option value="center">ประกันศูนย์เหลือมากกว่า 6 เดือน</option>
+                <option value="short">ประกันร้าน / ศูนย์น้อยกว่า 6 เดือน</option>
+                <option value="none" selected>ไม่มีประกัน</option>
+                <option value="repair">ประวัติซ่อมใหญ่ / ไม่มีเอกสาร</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="repairCost">ค่าซ่อม/อะไหล่ที่ทราบ</label>
+              <input id="repairCost" type="number" min="0" value="0">
+            </div>
+            <div class="field">
+              <label for="otherDeduct">รายการขาด/หักเพิ่ม</label>
+              <input id="otherDeduct" type="number" min="0" value="0">
+            </div>
+            <div class="field w12">
+              <div class="check-grid">
+                <label class="check-item"><input id="charger" type="checkbox" checked><span><b>มีอะแดปเตอร์/ที่ชาร์จ</b><span>ควรเป็นของแท้และกำลังไฟตรงรุ่น</span></span></label>
+                <label class="check-item"><input id="box" type="checkbox"><span><b>มีกล่อง</b><span>ช่วยให้ขายต่อง่าย โดยเฉพาะ MacBook</span></span></label>
+                <label class="check-item"><input id="receipt" type="checkbox"><span><b>มีใบเสร็จ/หลักฐานซื้อ</b><span>ช่วยลดความเสี่ยงและตรวจประกัน</span></span></label>
+                <label class="check-item"><input id="originalParts" type="checkbox" checked><span><b>อุปกรณ์หลักเป็นของแท้</b><span>ไม่พบอะไหล่เทียบหรือดัดแปลงผิดปกติ</span></span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="section-title"><span class="step">4</span><b>Checklist ก่อนรับ</b></div>
+          <div class="check-grid">
+            <label class="check-item"><input id="boots" type="checkbox" checked><span><b>เปิดเครื่องและทดสอบได้</b><span>เข้า Windows/macOS ได้ตามปกติ</span></span></label>
+            <label class="check-item"><input id="unlocked" type="checkbox" checked><span><b>ปลดล็อกครบ</b><span>ไม่มี BIOS password, iCloud, Find My หรือ MDM</span></span></label>
+            <label class="check-item"><input id="screenPass" type="checkbox" checked><span><b>จอและทัชผ่าน</b><span>ไม่มีเส้น จุดดำ แสงรั่วหนัก หรือทัชเสีย</span></span></label>
+            <label class="check-item"><input id="keyboardPass" type="checkbox" checked><span><b>คีย์บอร์ด/ทัชแพดผ่าน</b><span>ปุ่มและคลิกใช้งานครบ</span></span></label>
+            <label class="check-item"><input id="noWater" type="checkbox" checked><span><b>ไม่พบคราบน้ำ/สนิม</b><span>ไม่มีสัญญาณน้ำเข้าและกลิ่นไหม้</span></span></label>
+            <label class="check-item"><input id="ownership" type="checkbox" checked><span><b>ยืนยันเจ้าของและ Serial</b><span>ข้อมูลผู้ขาย/ผู้จำนำครบ ตรวจเลขเครื่องได้</span></span></label>
+          </div>
+
+          <div class="divider"></div>
+          <details open>
+            <summary>ราคาตลาดและกรณีรุ่นไม่พบในฐานข้อมูล</summary>
+            <div class="details-body">
+              <div class="form-grid">
+                <div class="field w12">
+                  <label class="check-item" style="padding:9px"><input id="manualMarket" type="checkbox"><span><b>ใช้ราคาตลาดที่กรอกเองแทนฐานราคา</b><span>ระบบจะใช้ค่ากลางจากประกาศ 3–5 รายการและตัดค่าที่ผิดปกติออกเมื่อมีข้อมูลครบ</span></span></label>
+                </div>
+                <div class="field w12">
+                  <label>ราคาประกาศรุ่นใกล้เคียง 3–5 รายการ</label>
+                  <div class="market-comps">
+                    <input id="comp1" type="number" min="0" placeholder="ราคา 1">
+                    <input id="comp2" type="number" min="0" placeholder="ราคา 2">
+                    <input id="comp3" type="number" min="0" placeholder="ราคา 3">
+                    <input id="comp4" type="number" min="0" placeholder="ราคา 4">
+                    <input id="comp5" type="number" min="0" placeholder="ราคา 5">
+                  </div>
+                  <div class="hint">ควรใช้รุ่น สเปก และสภาพใกล้เคียงกัน และไม่ใช้ราคาที่ผิดปกติชัดเจน</div>
+                </div>
+                <div class="field w6"><label for="marketLow">ราคาตลาดต่ำ (ระบบคำนวณ/แก้เอง)</label><input id="marketLow" type="number" min="0"></div>
+                <div class="field w6"><label for="marketHigh">ราคาตลาดสูง (ระบบคำนวณ/แก้เอง)</label><input id="marketHigh" type="number" min="0"></div>
+                <div class="field w6"><label for="saleSpeed">ความเร็วในการขายต่อ</label><select id="saleSpeed"><option value="fast">ขายง่าย ภายใน 30 วัน</option><option value="normal" selected>ปกติ 31–60 วัน</option><option value="slow">ขายช้า เกิน 60 วัน</option><option value="unknown">ยังไม่มีข้อมูล</option></select></div>
+                <div class="field w6"><label for="newPrice">ราคาเครื่องใหม่ปัจจุบัน (ถ้าทราบ)</label><input id="newPrice" type="number" min="0" placeholder="ใช้เช็กว่าราคามือสองสูงเกินไปหรือไม่"></div>
+              </div>
+              <div class="approval-box">
+                <h4>การอนุมัติรายการเสี่ยง / รุ่นไม่พบ</h4>
+                <div class="form-grid">
+                  <div class="field w6"><label for="managerName">ชื่อผู้อนุมัติ</label><input id="managerName" placeholder="กรอกเมื่อผู้จัดการอนุมัติ"></div>
+                  <div class="field w6"><label for="approvalNote">หมายเหตุอนุมัติ</label><input id="approvalNote" placeholder="เหตุผลที่อนุมัติหรือเงื่อนไขราคา"></div>
+                  <div class="field w12"><label class="check-item" style="padding:9px"><input id="managerApproved" type="checkbox"><span><b>ผู้จัดการตรวจสอบและอนุมัติแล้ว</b><span>ระบบยังคงแสดงความเสี่ยงและเพดานราคาเดิมเพื่อ Audit</span></span></label></div>
+                  <div class="field w12"><label class="check-item" style="padding:9px"><input id="saveCustomModel" type="checkbox"><span><b>บันทึกรุ่นนี้เป็นรุ่นที่พบใหม่</b><span>เก็บรุ่น สเปก และกรอบราคาไว้ใช้เทียบในครั้งถัดไป</span></span></label></div>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <div class="actions">
+            <button class="btn btn-primary" onclick="calculateAndScroll()">คำนวณราคาประเมิน</button>
+            <button class="btn btn-green" onclick="saveEstimate()">บันทึกรายการ</button>
+            <button class="btn btn-secondary" onclick="newEstimate()">ล้างฟอร์ม</button>
+          </div>
+        </div>
+      </section>
+
+      <aside id="resultCard" class="card result-card">
+        <div class="result-top">
+          <div class="result-label">ผลประเมินเบื้องต้น</div>
+          <div id="decisionBadge" class="decision warn">● รอข้อมูล</div>
+          <div id="machineName" class="machine-name">ยังไม่มีรายการประเมิน</div>
+          <div id="machineSub" class="machine-sub">กรอกข้อมูลแล้วกด “คำนวณราคาประเมิน”</div>
+        </div>
+        <div class="result-body">
+          <div class="market-box">
+            <span>ราคาขายต่อในตลาดโดยประมาณ</span>
+            <strong id="marketRange">—</strong>
+          </div>
+          <div class="price-grid">
+            <div class="price-card buy">
+              <small>ราคารับซื้อสดสูงสุด</small>
+              <div id="buyMax" class="max">—</div>
+              <div id="buyRange" class="range">ช่วงเปิดราคา —</div>
+            </div>
+            <div class="price-card pawn">
+              <small>วงเงินรับจำนำสูงสุด</small>
+              <div id="pawnMax" class="max">—</div>
+              <div id="pawnRange" class="range">ช่วงเปิดราคา —</div>
+            </div>
+          </div>
+          <div class="metrics">
+            <div class="metric"><span>ราคาขายเป้าหมาย</span><strong id="targetResale">—</strong></div>
+            <div class="metric"><span>ส่วนต่างโดยประมาณ</span><strong id="grossMargin">—</strong></div>
+            <div class="metric"><span>ความมั่นใจ</span><strong id="confidence">—</strong></div><div class="metric"><span>การอนุมัติ</span><strong id="approvalStatus">—</strong></div>
+          </div>
+          <div class="reason-box">
+            <h4>เหตุผลและรายการปรับราคา</h4>
+            <ul id="reasonList"><li>ระบบจะแสดงเหตุผลหลังคำนวณ</li></ul>
+          </div>
+          <div id="warningBox" class="warning">ราคาเป็นเพดานเสนอเบื้องต้น ไม่ใช่ราคาบังคับจ่าย ต้องตรวจเครื่องจริงและตรวจสิทธิ์ความเป็นเจ้าของก่อนทุกครั้ง</div>
+          <div class="actions result-actions">
+            <button class="btn btn-secondary" onclick="window.print()">พิมพ์ใบประเมิน</button>
+            <button class="btn btn-primary" onclick="saveEstimate()">บันทึก</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <main id="page-database" class="page">
+    <section class="card">
+      <div class="card-head"><h2>ฐานราคากลาง Notebook</h2></div>
+      <div class="card-body">
+        <div class="toolbar">
+          <input id="dbSearch" placeholder="ค้นหาหมวด CPU, GPU หรือรุ่นตัวอย่าง" oninput="renderDatabase()">
+          <span class="hint">อัปเดตฐานตัวอย่าง: 14 กรกฎาคม 2026 — รุ่นที่ไม่พบใช้ราคาเทียบ 3–5 รายการและส่งอนุมัติ</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>หมวด</th><th>สเปก/ตัวอย่าง</th><th>สถานะรับ</th><th>ราคาตลาด</th><th>รับซื้อสูงสุดฐาน</th><th>จำนำสูงสุดฐาน</th><th>ความเสี่ยง</th><th>แหล่งอ้างอิง</th></tr></thead>
+            <tbody id="dbBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <main id="page-history" class="page">
+    <section class="card">
+      <div class="card-head"><h2>ประวัติการประเมินบนอุปกรณ์นี้</h2></div>
+      <div class="card-body">
+        <div class="toolbar">
+          <input id="historySearch" placeholder="ค้นหายี่ห้อ รุ่น CPU หรือหมายเลขรายการ" oninput="renderHistory()">
+          <button class="btn btn-secondary" onclick="exportCSV()">ส่งออก CSV</button>
+          <button class="btn btn-secondary" onclick="exportBackup()">สำรองข้อมูล JSON</button>
+          <button class="btn btn-danger" onclick="clearHistory()">ล้างประวัติ</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>วันที่</th><th>รายการ</th><th>หมวด</th><th>สภาพ</th><th>ตลาด</th><th>รับซื้อสูงสุด</th><th>จำนำสูงสุด</th><th>คำตัดสิน</th><th>จัดการ</th></tr></thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+        <div id="historyEmpty" class="empty">ยังไม่มีประวัติการประเมิน</div>
+      </div>
+    </section>
+  </main>
+
+  <main id="page-settings" class="page">
+    <section class="card">
+      <div class="card-head"><h2>ตั้งค่าร้านและสูตรคำนวณ</h2></div>
+      <div class="card-body">
+        <div class="settings-grid">
+          <div class="setting">
+            <h4>ข้อมูลร้าน</h4>
+            <label for="storeName">ชื่อร้าน</label>
+            <input id="storeName" placeholder="ชื่อร้านรับจำนำ">
+            <label for="staffName" style="margin-top:10px">ชื่อผู้ประเมินเริ่มต้น</label>
+            <input id="staffName" placeholder="พนักงาน / ผู้ประเมิน">
+          </div>
+          <div class="setting">
+            <h4>การปัดราคา</h4>
+            <label for="rounding">ปัดราคาเป็นหลัก</label>
+            <select id="rounding"><option value="100">100 บาท</option><option value="500">500 บาท</option><option value="1000">1,000 บาท</option></select>
+            <label for="targetMarkup" style="margin-top:10px">ราคาขายเป้าหมายเหนือค่ากลาง (%)</label>
+            <input id="targetMarkup" type="number" min="0" max="30" value="5">
+            <label for="minProfit" style="margin-top:10px">กำไรขั้นต่ำต่อเครื่อง (บาท)</label><input id="minProfit" type="number" min="0" value="1500">
+            <label for="prepCost" style="margin-top:10px">ค่าเตรียมขายมาตรฐาน (บาท)</label><input id="prepCost" type="number" min="0" value="300">
+            <label for="riskReserve" style="margin-top:10px">เงินสำรองความเสี่ยง (บาท)</label><input id="riskReserve" type="number" min="0" value="500">
+          </div>
+          <div class="setting">
+            <h4>ความเข้มในการรับซื้อ</h4>
+            <label for="buyModifier">ตัวคูณราคารับซื้อรวม</label>
+            <input id="buyModifier" type="number" min="50" max="120" value="100">
+            <div class="hint">100% = ใช้อัตราฐาน, 90% = รับเข้มขึ้น 10%</div>
+            <label for="pawnModifier" style="margin-top:10px">ตัวคูณวงเงินจำนำรวม</label>
+            <input id="pawnModifier" type="number" min="50" max="120" value="100">
+          </div>
+          <div class="setting">
+            <h4>ข้อมูลและสำรอง</h4>
+            <button class="btn btn-secondary" onclick="exportBackup()">ดาวน์โหลดข้อมูลสำรอง</button>
+            <label class="btn btn-secondary" style="display:inline-block;margin-top:8px">นำเข้าข้อมูลสำรอง<input id="importFile" type="file" accept=".json" hidden onchange="importBackup(event)"></label>
+            <div class="hint">ต้นแบบนี้เก็บข้อมูลในเบราว์เซอร์ของอุปกรณ์ หากล้างข้อมูลเว็บ ประวัติอาจหาย</div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" onclick="saveSettings()">บันทึกการตั้งค่า</button>
+        </div>
+        <p class="footer-note">เวอร์ชันใช้งานจริงควรเชื่อมฐานข้อมูลกลาง มีบัญชีพนักงาน สำรองข้อมูลอัตโนมัติ และกำหนดสิทธิ์ผู้ใช้งาน</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="mobile-calc"><button class="btn btn-primary" onclick="calculateAndScroll()">คำนวณราคาประเมิน</button></div>
+  <div id="toast" class="toast"></div>
+
+<script>
+const BASE_DATA = [{"id": "unknown-manual", "category": "ไม่พบรุ่นในฐาน / รุ่นใหม่", "spec": "ต้องใช้ราคาตลาด 3–5 รายการ", "examples": "CPU/GPU รุ่นใหม่ หรือรุ่นเฉพาะที่ยังไม่มีประวัติ", "baseRam": 8, "baseSsd": 256, "status": "ต้องตรวจตลาด", "risk": "ข้อมูลไม่พอ ต้องมีราคาเทียบและผู้จัดการอนุมัติ", "low": 0, "high": 0, "buyRate": 0.48, "pawnRate": 0.55, "chargerDeduct": 1000, "check": "ตรวจรุ่นจริง ประกัน Serial และราคาตลาดอย่างน้อย 3 รายการ", "source": ""}, {"id": "legacy-win", "category": "Windows เก่า Intel Gen 4–7", "spec": "เครื่องเก่าที่ยังเปิดใช้งานได้", "examples": "i5-4200U ถึง i7-7600U, RAM 8GB, SSD", "baseRam": 8, "baseSsd": 256, "status": "รับเฉพาะราคาต่ำ", "risk": "รองรับระบบใหม่จำกัด อายุสูง แบตและอะไหล่เสี่ยง", "low": 2500, "high": 5000, "buyRate": 0.3, "pawnRate": 0.35, "chargerDeduct": 600, "check": "ต้องมี SSD, แบตไม่บวม, จอ/บานพับดี และขายได้จริง", "source": ""}, {"id": "entry-modern", "category": "Entry รุ่นใหม่ N100/N200", "spec": "เครื่องประหยัดสำหรับเอกสารและเรียนออนไลน์", "examples": "Intel N100/N200/N305, RAM 8GB, SSD 256GB", "baseRam": 8, "baseSsd": 256, "status": "รับได้ตามราคา", "risk": "ประสิทธิภาพจำกัด ต้องไม่รับใกล้ราคาเครื่องใหม่", "low": 5000, "high": 8500, "buyRate": 0.42, "pawnRate": 0.48, "chargerDeduct": 700, "check": "เช็กราคาเครื่องใหม่ RAM ต้องอย่างน้อย 8GB และไม่ใช่ eMMC ช้า", "source": ""}, {"id": "ryzen-new", "category": "Ryzen 6000/7000/8000/AI", "spec": "AMD รุ่นใหม่ ทั้งบางเบาและประสิทธิภาพสูง", "examples": "Ryzen 5 6600U, 7530U, 7840HS, Ryzen AI", "baseRam": 16, "baseSsd": 512, "status": "รับดีแต่ตรวจตลาด", "risk": "ชื่อรุ่น AMD ซับซ้อน ต้องตรวจปีสถาปัตยกรรมและราคาใหม่", "low": 14000, "high": 32000, "buyRate": 0.53, "pawnRate": 0.6, "chargerDeduct": 1000, "check": "ตรวจ CPU เต็มรุ่น ประกัน ราคาเครื่องใหม่ และ GPU จริง", "source": ""}, {"id": "entry-old", "category": "Entry เก่า", "spec": "Celeron / Pentium / N-series รุ่นเก่า", "examples": "N4000, N4020, Intel Gen 4–6 U", "baseRam": 8, "baseSsd": 256, "status": "ไม่แนะนำ", "risk": "ขายช้า เสี่ยงแบตเสื่อม จอ และบานพับ", "low": 1500, "high": 3500, "buyRate": 0.25, "pawnRate": 0.3, "chargerDeduct": 600, "check": "เปิดติด ไม่มี BIOS password, SSD ดี, แบตไม่บวม", "source": "https://shopee.co.th/list/%E0%B9%82%E0%B8%99%E0%B9%89%E0%B8%95%E0%B8%9A%E0%B8%B8%E0%B9%8A%E0%B8%84/%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%AA%E0%B8%AD%E0%B8%87"}, {"id": "i3-r3", "category": "Intel i3 / Ryzen 3", "spec": "เครื่องทำงานเบา Gen 8–10 หรือ Ryzen 3", "examples": "i3-8130U, i3-10110U, Ryzen 3 4300U", "baseRam": 8, "baseSsd": 256, "status": "รับเฉพาะสภาพดี", "risk": "ควรมี SSD และสภาพสวย หลีกเลี่ยง HDD ล้วน", "low": 4500, "high": 7000, "buyRate": 0.4, "pawnRate": 0.45, "chargerDeduct": 700, "check": "เช็กจอ FHD คีย์บอร์ด แบต และ SSD Health", "source": "https://www.bslcomputer.com/search/tag/%E0%B9%82%E0%B8%99%E0%B9%8A%E0%B8%95%E0%B8%9A%E0%B8%B8%E0%B9%8A%E0%B8%84%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%AA%E0%B8%AD%E0%B8%87"}, {"id": "i5-gen8", "category": "i5 Gen 8 Business", "spec": "ThinkPad / Latitude / TravelMate Gen 8", "examples": "i5-8250U, i5-8265U, i5-8350U", "baseRam": 8, "baseSsd": 256, "status": "รับได้", "risk": "อายุเครื่องสูง ต้องเช็กแบต บานพับ จอ และพอร์ต Type-C", "low": 5900, "high": 7900, "buyRate": 0.48, "pawnRate": 0.55, "chargerDeduct": 700, "check": "เช็กแบต บานพับ จอรอยขาว/เส้น และพอร์ต Type-C", "source": "https://comdee2you.com/th/product-tag/core-i5-gen8/"}, {"id": "i5-gen10", "category": "i5 Gen 10 Business", "spec": "โน้ตบุ๊กธุรกิจบางเบา Gen 10", "examples": "i5-10210U, i5-10310U", "baseRam": 8, "baseSsd": 256, "status": "รับได้", "risk": "เครื่ององค์กรต้องเช็ก BIOS lock, Asset tag และ serial", "low": 6900, "high": 8900, "buyRate": 0.48, "pawnRate": 0.55, "chargerDeduct": 700, "check": "เช็ก BIOS lock, serial, TPM และ Windows activation", "source": "https://comdee2you.com/th/product-tag/i5-gen10/"}, {"id": "i5-gen11", "category": "i5/i7 Gen 11 Business", "spec": "โน้ตบุ๊กธุรกิจ Gen 11 จอ FHD/IPS", "examples": "i5-1135G7, i5-1145G7, i7-1165G7", "baseRam": 8, "baseSsd": 256, "status": "รับดี", "risk": "เป็นกลุ่มหมุนออกง่าย ถ้าสภาพดีและแบตไม่เสื่อม", "low": 8900, "high": 10400, "buyRate": 0.55, "pawnRate": 0.62, "chargerDeduct": 800, "check": "เช็กพอร์ต USB-C/ชาร์จ จอ IPS และแบต", "source": "https://www.bslcomputer.com/search/tag/%E0%B9%82%E0%B8%99%E0%B9%8A%E0%B8%95%E0%B8%9A%E0%B8%B8%E0%B9%8A%E0%B8%84%E0%B8%A1%E0%B8%B7%E0%B8%AD%E0%B8%AA%E0%B8%AD%E0%B8%87"}, {"id": "i5-gen12", "category": "i5 Gen 12 Business", "spec": "โน้ตบุ๊กธุรกิจ Gen 12", "examples": "i5-1235U, i5-1245U", "baseRam": 8, "baseSsd": 256, "status": "รับดี", "risk": "รุ่นใหม่ราคามือหนึ่งลดไว ต้องเทียบตลาดก่อนรับ", "low": 9900, "high": 12500, "buyRate": 0.55, "pawnRate": 0.62, "chargerDeduct": 800, "check": "เช็กประกัน BIOS lock กล้อง และไมค์", "source": "https://shopee.co.th/search?keyword=%E0%B9%82%E0%B8%99%E0%B9%8A%E0%B8%95%E0%B8%9A%E0%B8%B8%E0%B9%8A%E0%B8%84%20intel%20gen%2012"}, {"id": "intel-new", "category": "Intel 13/14 / Core Ultra", "spec": "เครื่องบางเบารุ่นใหม่ ไม่มีการ์ดจอแยก", "examples": "i5-1335U, i5-13420H, Core Ultra 5/7", "baseRam": 16, "baseSsd": 512, "status": "รับดี", "risk": "ราคามือหนึ่งผันผวน ควรตรวจราคาใหม่ล่าสุด", "low": 14000, "high": 25000, "buyRate": 0.55, "pawnRate": 0.62, "chargerDeduct": 1000, "check": "เช็กใบเสร็จ ประกัน และประวัติน้ำเข้า", "source": "https://www.bnn.in.th/th/p/notebook/notebook-by-brands/lenovo-notebook-by-brands"}, {"id": "ryzen-45", "category": "Ryzen 5 4000–5000U", "spec": "เครื่องทำงานคุ้มค่า", "examples": "Ryzen 5 4500U, 5500U, 5625U", "baseRam": 8, "baseSsd": 512, "status": "รับดี", "risk": "กลุ่มราคากลางขายง่าย โดยเฉพาะ RAM 16GB", "low": 8900, "high": 12500, "buyRate": 0.55, "pawnRate": 0.62, "chargerDeduct": 800, "check": "เช็กอุณหภูมิ พัดลม จอ และแบต", "source": "https://www.notebooknbst.com/"}, {"id": "gaming-1650", "category": "Gaming GTX 1650/RTX 2050", "spec": "Gaming รุ่นเริ่มต้นรุ่นเก่า", "examples": "i5-9300H/10300H + GTX 1650, RTX 2050", "baseRam": 16, "baseSsd": 512, "status": "รับได้", "risk": "เสี่ยงความร้อน แบตเสื่อม และบอร์ดซ่อม", "low": 12000, "high": 18000, "buyRate": 0.48, "pawnRate": 0.55, "chargerDeduct": 1500, "check": "Stress test GPU/CPU อย่างน้อย 15 นาที", "source": "https://www.notebooknbst.com/"}, {"id": "gaming-3050", "category": "Gaming RTX 3050", "spec": "Gaming ราคากลาง", "examples": "i5-11400H/12450H, Ryzen 5/7 + RTX 3050", "baseRam": 16, "baseSsd": 512, "status": "รับดี", "risk": "ต้องไม่รับเกินกรอบ เพราะราคามือหนึ่งลดลงได้เร็ว", "low": 15000, "high": 21000, "buyRate": 0.55, "pawnRate": 0.62, "chargerDeduct": 1600, "check": "เช็ก GPU จอ 144Hz อุณหภูมิ และอะแดปเตอร์แท้", "source": "https://notebookspec.com/notebook/search?endPrice=25000&vga%5B0%5D=NVIDIA+GeForce+RTX+3050"}, {"id": "gaming-high", "category": "Gaming RTX 3060/4050/4060", "spec": "Gaming รุ่นกลาง–สูง", "examples": "RTX 3060, RTX 4050, RTX 4060", "baseRam": 16, "baseSsd": 512, "status": "รับดี", "risk": "ต้องเทียบราคาใหม่วันต่อวัน และตรวจความร้อน/ประกัน", "low": 23000, "high": 45000, "buyRate": 0.55, "pawnRate": 0.62, "chargerDeduct": 2000, "check": "Stress test ตรวจประกัน และเช็กประวัติซ่อมบอร์ด", "source": "https://notebookspec.com/notebook/search"}, {"id": "mba-intel", "category": "MacBook Air Intel", "spec": "MacBook Air 2018–2020 Intel", "examples": "Intel i3/i5, RAM 8GB, SSD 128/256GB", "baseRam": 8, "baseSsd": 256, "status": "รับเฉพาะสภาพดี", "risk": "ตลาดช้ากว่า Apple Silicon ต้องไม่มี iCloud/MDM", "low": 8000, "high": 13000, "buyRate": 0.4, "pawnRate": 0.45, "chargerDeduct": 1200, "check": "เช็ก iCloud, Find My, MDM และ battery cycle", "source": "https://www.mac2hand.com/search/macbook%20air/all/"}, {"id": "mba-m1-8", "category": "MacBook Air M1 8/256", "spec": "MacBook Air M1 รุ่นฐาน", "examples": "Apple M1, RAM 8GB, SSD 256GB", "baseRam": 8, "baseSsd": 256, "status": "รับดี", "risk": "ขายคล่อง แต่ต้องหักตามแบต/cycle และปลดล็อกครบ", "low": 13900, "high": 17900, "buyRate": 0.58, "pawnRate": 0.65, "chargerDeduct": 1200, "check": "เช็ก iCloud, Find My, MDM, battery health และ True Tone", "source": "https://www.mac2hand.com/search/macbook%20air/all/"}, {"id": "mba-m1-16", "category": "MacBook Air M1 16/512", "spec": "MacBook Air M1 สเปกสูง", "examples": "Apple M1, RAM 16GB, SSD 512GB", "baseRam": 16, "baseSsd": 512, "status": "รับดี", "risk": "เช็กรอย อุปกรณ์แท้ และ MDM", "low": 18500, "high": 20500, "buyRate": 0.58, "pawnRate": 0.65, "chargerDeduct": 1200, "check": "เช็ก cycle, SSD, กล่อง/ชาร์จแท้ และ MDM", "source": "https://www.mac2hand.com/search/macbook%20air/all/"}, {"id": "mba-m2-8", "category": "MacBook Air M2 8/256", "spec": "MacBook Air M2 รุ่นฐาน", "examples": "Apple M2, RAM 8GB, SSD 256GB", "baseRam": 8, "baseSsd": 256, "status": "รับดี", "risk": "ราคาขึ้นลงตามโปรเครื่องใหม่", "low": 19900, "high": 21900, "buyRate": 0.58, "pawnRate": 0.65, "chargerDeduct": 1400, "check": "เช็กแบต iCloud ใบเสร็จ และประกัน", "source": "https://www.mac2hand.com/search/macbook%20air/all/"}, {"id": "mba-m2-16", "category": "MacBook Air M2 16/256", "spec": "MacBook Air M2 RAM 16GB", "examples": "Apple M2, RAM 16GB, SSD 256GB", "baseRam": 16, "baseSsd": 256, "status": "รับดี", "risk": "ตลาดชอบสเปก RAM 16GB รับได้สูงเมื่อแบตดีและครบกล่อง", "low": 23900, "high": 24900, "buyRate": 0.58, "pawnRate": 0.65, "chargerDeduct": 1400, "check": "เช็ก iCloud, Find My, MDM และประกัน", "source": "https://www.mac2hand.com/search/macbook%20air/all/"}, {"id": "mba-m34", "category": "MacBook Air M3/M4", "spec": "MacBook Air รุ่นใหม่", "examples": "Apple M3/M4, RAM 16GB+", "baseRam": 16, "baseSsd": 256, "status": "รับดี", "risk": "ต้องเทียบราคามือหนึ่งและประกันศูนย์", "low": 28000, "high": 35000, "buyRate": 0.58, "pawnRate": 0.65, "chargerDeduct": 1600, "check": "ขอใบเสร็จ กล่อง และตรวจ MDM/iCloud", "source": "https://www.mac2hand.com/search/macbook%20air/all/"}, {"id": "surface", "category": "Surface / 2-in-1", "spec": "Surface Pro / Notebook 2-in-1", "examples": "i5 Gen 8–11, RAM 8GB+", "baseRam": 8, "baseSsd": 256, "status": "รับเฉพาะสภาพดี", "risk": "ขายเฉพาะกลุ่ม ซ่อมแพง จอ/ทัช/คีย์บอร์ดเสี่ยง", "low": 6000, "high": 12000, "buyRate": 0.4, "pawnRate": 0.45, "chargerDeduct": 1000, "check": "เช็กทัช ปากกา Keyboard Cover และแบต", "source": "https://shopee.co.th/list/i5%20gen%2011"}];
+const FACTORS = {
+  condition:{A:1.00,B:0.90,C:0.75,D:0.45,E:0},
+  battery:{high:1.00,normal:0.95,low:0.85,bad:0.70},
+  warranty:{center:1.05,short:1.00,none:0.95,repair:0.85}
+};
+const LABELS = {
+  condition:{
+    A:"A: สวยมาก / ครบกล่อง",B:"B: ใช้งานปกติ",C:"C: รอยเยอะ/เริ่มมีปัญหา",
+    D:"D: มีจุดเสีย/ต้องซ่อม",E:"E: เปิดไม่ติด/ติดล็อก/ทดสอบไม่ได้"
+  },
+  battery:{high:"แบต >85%",normal:"แบต 70–85%",low:"แบต 50–69%",bad:"แบต <50%/ไม่เก็บไฟ"},
+  warranty:{center:"ประกันศูนย์ >6 เดือน",short:"ประกันร้าน/ศูนย์ <6 เดือน",none:"ไม่มีประกัน",repair:"ซ่อมใหญ่/ไม่มีเอกสาร"}
+};
+let lastResult = null;
+let editId = null;
+let categoryManual = false;
+let historyCache = [];
+let settingsCache = {};
+let customModelsCache = [];
+let db = null;
+let storageMode = "browser";
+
+function el(id){return document.getElementById(id)}
+function val(id){return el(id).value}
+function checked(id){return el(id).checked}
+function money(n){return new Intl.NumberFormat("th-TH",{maximumFractionDigits:0}).format(Math.max(0,Number(n)||0))+" ฿"}
+function roundTo(n,step){return Math.max(0,Math.round((Number(n)||0)/step)*step)}
+function nowText(){
+  return new Intl.DateTimeFormat("th-TH",{dateStyle:"medium",timeStyle:"short"}).format(new Date())
+}
+function settings(){
+  return Object.assign({
+    storeName:"Notebook Valuation Desktop",staffName:"",rounding:100,targetMarkup:5,
+    buyModifier:100,pawnModifier:100,minProfit:1500,prepCost:300,riskReserve:500
+  },settingsCache||{} )
+}
+function toast(msg){
+  const t=el("toast");t.textContent=msg;t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),2200)
+}
+function statusClass(status){
+  if(status==="รับดี"||status==="รับได้ตามราคา") return "good";
+  if(status==="รับได้"||status==="รับเฉพาะสภาพดี"||status==="ต้องตรวจตลาด"||status==="รับเฉพาะราคาต่ำ") return "mid";
+  return "bad";
+}
+function allPriceData(){
+  const custom=(customModelsCache||[]).map(x=>({
+    id:"custom:"+x.id,category:`รุ่นที่บันทึก: ${x.brand||""} ${x.model||""}`.trim(),
+    spec:[x.cpu,x.gpu].filter(Boolean).join(" / "),examples:`RAM ${x.ram||"-"}GB, Storage ${x.storage||"-"}GB`,
+    baseRam:Number(x.ram||8),baseSsd:Number(x.storage||256),status:"รุ่นที่ร้านเคยประเมิน",
+    risk:"ตรวจราคาและสภาพล่าสุดก่อนรับทุกครั้ง",low:Number(x.marketLow||0),high:Number(x.marketHigh||0),
+    buyRate:.50,pawnRate:.57,chargerDeduct:900,check:"ตรวจเทียบกับรายการเดิมและราคาตลาดล่าสุด",source:""
+  }));
+  return [...custom,...BASE_DATA];
+}
+function populateCategories(){
+  el("category").innerHTML=allPriceData().map(x=>`<option value="${x.id}">${x.category}</option>`).join("");
+  el("category").addEventListener("change",()=>applyCategory(true));
+}
+function selectedCategory(){
+  return allPriceData().find(x=>x.id===val("category"))||BASE_DATA[0]
+}
+function detectCategory(){
+  const s=[val("brand"),val("model"),val("cpu"),val("gpu")].join(" ").toLowerCase();
+  const ram=Number(val("ram")),ssd=Number(val("storage"));
+  if(!s.trim()) return "unknown-manual";
+  if(/surface|2-in-1|2 in 1/.test(s)) return "surface";
+  if(/macbook|apple|\bm1\b|\bm2\b|\bm3\b|\bm4\b|\bm5\b/.test(s)){
+    if(/\bm5\b/.test(s)) return "unknown-manual";
+    if(/\bm4\b|\bm3\b/.test(s)) return "mba-m34";
+    if(/\bm2\b/.test(s)) return ram>=16 ? "mba-m2-16":"mba-m2-8";
+    if(/\bm1\b/.test(s)) return ram>=16 ? "mba-m1-16":"mba-m1-8";
+    return "mba-intel";
+  }
+  if(/rtx\s*(50|51|52|60|70|80|90)\d{2}/.test(s)) return "unknown-manual";
+  if(/rtx\s*4060|rtx\s*4050|rtx\s*3060/.test(s)) return "gaming-high";
+  if(/rtx\s*3050/.test(s)) return "gaming-3050";
+  if(/gtx\s*1650|rtx\s*2050/.test(s)) return "gaming-1650";
+  if(/ryzen\s*(ai|[3579]\s*(6|7|8|9)\d{3})|6600u|6800u|7530u|7640|7730|7840|8840/.test(s)) return "ryzen-new";
+  if(/core\s*ultra|i[3579][-\s]?(13|14|15)\d{2,3}|13th|14th|15th|gen\s*(13|14|15)/.test(s)) return "intel-new";
+  if(/\bn\s?(100|200|305)\b|intel\s*n(100|200|305)/.test(s)) return "entry-modern";
+  if(/ryzen\s*5\s*(4|5)\d{3}[a-z]*/.test(s)||/4500u|4600u|5500u|5600u|5625u|5700u|5800u/.test(s)) return "ryzen-45";
+  if(/i[57][-\s]?12\d{2,3}|gen\s*12|12th/.test(s)) return "i5-gen12";
+  if(/i[57][-\s]?11\d{2,3}|gen\s*11|11th/.test(s)) return "i5-gen11";
+  if(/i[57][-\s]?10\d{2,3}|gen\s*10|10th/.test(s)) return "i5-gen10";
+  if(/i[57][-\s]?[89]\d{2,3}|gen\s*(8|9)|8th|9th/.test(s)) return "i5-gen8";
+  if(/i[357][-\s]?[4-7]\d{2,3}|gen\s*[4-7]|[4-7]th/.test(s)) return "legacy-win";
+  if(/\bi3\b|i3[-\s]?\d+|ryzen\s*3/.test(s)) return "i3-r3";
+  if(/celeron|pentium|n4000|n4020|n4100|atom/.test(s)) return "entry-old";
+  return "unknown-manual";
+}
+function autoDetect(showMsg=false){
+  categoryManual=false;
+  const id=detectCategory();
+  el("category").value=id;
+  applyCategory(false);
+  const c=selectedCategory();
+  el("detectedTitle").textContent="ตรวจพบ: "+c.category;
+  el("detectedDesc").textContent=c.examples;
+  if(showMsg) toast("จัดหมวดราคาอัตโนมัติแล้ว")
+}
+function applyCategory(manual){
+  if(manual) categoryManual=true;
+  const c=selectedCategory();
+  el("acceptStatus").value=c.status;
+  el("marketLow").value=c.low;
+  el("marketHigh").value=c.high;
+  if(manual){
+    el("detectedTitle").textContent="เลือกเอง: "+c.category;
+    el("detectedDesc").textContent=c.examples;
+  }
+}
+function tierAdjustment(actual,base,tiers,up,down){
+  const ai=tiers.indexOf(Number(actual)),bi=tiers.indexOf(Number(base));
+  if(ai<0||bi<0||ai===bi) return 1;
+  const diff=ai-bi;
+  return diff>0 ? 1+(diff*up) : 1+(diff*down);
+}
+function formData(){
+  return {
+    brand:val("brand"),model:val("model").trim(),year:val("year"),cpu:val("cpu").trim(),gpu:val("gpu").trim(),
+    ram:Number(val("ram")),storage:Number(val("storage")),storageType:val("storageType"),screenSize:val("screenSize"),
+    osFamily:val("osFamily"),osSupport:val("osSupport"),serialNo:val("serialNo").trim(),
+    categoryId:val("category"),condition:val("condition"),battery:val("battery"),
+    batteryHealth:val("batteryHealth"),cycle:val("cycle"),warranty:val("warranty"),
+    repairCost:Number(val("repairCost")||0),otherDeduct:Number(val("otherDeduct")||0),
+    charger:checked("charger"),box:checked("box"),receipt:checked("receipt"),originalParts:checked("originalParts"),
+    boots:checked("boots"),unlocked:checked("unlocked"),screenPass:checked("screenPass"),
+    keyboardPass:checked("keyboardPass"),noWater:checked("noWater"),ownership:checked("ownership"),
+    manualMarket:checked("manualMarket"),marketLow:Number(val("marketLow")||0),marketHigh:Number(val("marketHigh")||0),
+    comps:[1,2,3,4,5].map(i=>Number(val("comp"+i)||0)).filter(Boolean),saleSpeed:val("saleSpeed"),newPrice:Number(val("newPrice")||0),
+    managerName:val("managerName").trim(),approvalNote:val("approvalNote").trim(),managerApproved:checked("managerApproved"),saveCustomModel:checked("saveCustomModel")
+  }
+}
+function calculation(){
+  const d=formData(),c=selectedCategory(),s=settings(),step=Number(s.rounding)||100;
+  let reasons=[],requiresApproval=[];
+  let specFactor=1;
+  specFactor*=tierAdjustment(d.ram,c.baseRam,[4,8,16,32,64],0.035,0.10);
+  specFactor*=tierAdjustment(d.storage,c.baseSsd,[128,256,512,1024,2048],0.025,0.06);
+  if(d.ram<8){specFactor*=0.78;reasons.push("RAM ต่ำกว่า 8GB: ลดฐานและจัดเป็นสเปกต่ำ");requiresApproval.push("RAM ต่ำกว่าเกณฑ์ร้าน")}
+  if(d.storageType==="hdd"){specFactor*=0.82;reasons.push("ใช้ HDD: ลดฐานประมาณ 18%");requiresApproval.push("HDD ไม่มี SSD")}
+  if(d.storageType==="emmc"){specFactor*=0.72;reasons.push("ใช้ eMMC: ลดฐานประมาณ 28%");requiresApproval.push("eMMC ขายต่อยาก")}
+  if(d.osSupport==="unsupported"){specFactor*=0.76;reasons.push("ไม่รองรับระบบปัจจุบันอย่างเป็นทางการ: ลดฐาน 24%");requiresApproval.push("OS ไม่รองรับ")}
+  if(d.osSupport==="unknown") requiresApproval.push("ยังไม่ตรวจสอบ OS support");
+  if(!d.serialNo) requiresApproval.push("ยังไม่บันทึก Serial Number");
+  const age=d.year?Math.max(0,new Date().getFullYear()-Number(d.year)):0;
+  if(age>=10){specFactor*=0.65;reasons.push(`อายุเครื่องประมาณ ${age} ปี: ลดฐาน 35%`);requiresApproval.push("อายุเครื่องเกิน 10 ปี")}
+  else if(age>=7){specFactor*=0.80;reasons.push(`อายุเครื่องประมาณ ${age} ปี: ลดฐาน 20%`);requiresApproval.push("อายุเครื่องสูง")}
+  const speedFactor={fast:1,normal:.95,slow:.82,unknown:.88}[d.saleSpeed]||.9;
+  specFactor*=speedFactor;
+  if(d.saleSpeed==="slow") reasons.push("คาดว่าขายช้าเกิน 60 วัน: ลดฐาน 18%");
+  if(Math.abs(specFactor-1)>.005) reasons.push(`ตัวคูณสเปก/อายุ/ตลาดรวม: ×${specFactor.toFixed(2)}`);
+
+  let comps=[...d.comps].sort((a,b)=>a-b);
+  const isUnknown=c.id==="unknown-manual";
+  let compAvg=0;
+  if(comps.length>=3&&(d.manualMarket||isUnknown)){
+    const used=comps.length>=5?comps.slice(1,-1):comps;
+    compAvg=used.reduce((a,b)=>a+b,0)/used.length;
+    d.marketLow=roundTo(comps[0],100);d.marketHigh=roundTo(comps[comps.length-1],100);
+    reasons.push(`ใช้ราคาตลาด ${comps.length} รายการ; ค่ากลางหลังตัดค่าผิดปกติ ${money(compAvg)}`);
+  }
+  let low=d.manualMarket?(d.marketLow||0):roundTo(c.low*specFactor,100);
+  let high=d.manualMarket?(d.marketHigh||0):roundTo(c.high*specFactor,100);
+  if(compAvg){
+    low=d.marketLow;high=d.marketHigh;
+    el("marketLow").value=low;el("marketHigh").value=high;
+  }
+  if(isUnknown){requiresApproval.push("ไม่พบรุ่นในฐานข้อมูล");if(comps.length<3)requiresApproval.push("ราคาเทียบน้อยกว่า 3 รายการ")}
+  if(!low||!high||high<low){low=0;high=0}
+  let avg=compAvg||((low+high)/2);
+  if(d.newPrice&&avg>d.newPrice*.85){avg=d.newPrice*.80;high=Math.min(high||avg,d.newPrice*.85);reasons.push("ราคามือสองใกล้ราคาเครื่องใหม่เกินไป: จำกัดฐานไว้ไม่เกิน 80% ของราคาใหม่")}
+
+  const cf=FACTORS.condition[d.condition],bf=FACTORS.battery[d.battery],wf=FACTORS.warranty[d.warranty];
+  reasons.push(`สภาพ ${LABELS.condition[d.condition]}: ×${cf.toFixed(2)}`);
+  reasons.push(`${LABELS.battery[d.battery]}: ×${bf.toFixed(2)}`);
+  reasons.push(`${LABELS.warranty[d.warranty]}: ×${wf.toFixed(2)}`);
+  if(["C","D","E"].includes(d.condition)) requiresApproval.push("สภาพเครื่องมีความเสี่ยง");
+
+  let autoRepair=0;
+  if(!d.screenPass) autoRepair += /macbook|apple/i.test(d.brand+" "+d.model) ? 4000 : (/gaming/i.test(c.category)?2500:1500);
+  if(!d.keyboardPass) autoRepair += /macbook|apple/i.test(d.brand+" "+d.model) ? 2500 : 800;
+  if(!d.noWater) autoRepair += 2500;
+  const chargerDeduct=d.charger?0:c.chargerDeduct;
+  const partsPenalty=d.originalParts?0:500;
+  const boxBonus=(d.box&&/MacBook/i.test(c.category))?200:0;
+  const receiptBonus=(d.receipt&&d.warranty!=="none")?150:0;
+  const totalRepair=d.repairCost+autoRepair;
+  const totalDeduct=d.otherDeduct+chargerDeduct+partsPenalty+Number(s.prepCost||0)+Number(s.riskReserve||0);
+  if(totalRepair) reasons.push(`ค่าซ่อม/ความเสียหายรวม: ${money(totalRepair)}`);
+  if(chargerDeduct) reasons.push(`ไม่มีที่ชาร์จ: หัก ${money(chargerDeduct)}`);
+  reasons.push(`ค่าเตรียมขายและสำรองความเสี่ยง: ${money(Number(s.prepCost||0)+Number(s.riskReserve||0))}`);
+
+  let buy=avg*c.buyRate*cf*bf*wf*(Number(s.buyModifier)/100)-totalRepair-totalDeduct+boxBonus+receiptBonus;
+  let pawn=avg*c.pawnRate*cf*bf*wf*(Number(s.pawnModifier)/100)-(totalRepair*.7)-totalDeduct+boxBonus+receiptBonus;
+  const target=avg*(1+Number(s.targetMarkup)/100);
+  let critical=[];
+  if(!d.boots) critical.push("เปิดเครื่องและทดสอบไม่ได้");
+  if(!d.unlocked) critical.push("ยังมี BIOS/iCloud/Find My/MDM หรือรหัสล็อก");
+  if(!d.ownership) critical.push("ยังยืนยันเจ้าของหรือ Serial ไม่ครบ");
+  if(d.condition==="E") critical.push("สภาพระดับ E");
+  if(!d.noWater) critical.push("พบความเสี่ยงน้ำเข้า/สนิม");
+  if(d.ram<=4&&["hdd","emmc"].includes(d.storageType)&&d.osSupport==="unsupported") critical.push("สเปกต่ำมากและไม่รองรับระบบปัจจุบัน");
+  if(isUnknown&&comps.length<3){buy=0;pawn=0}
+  if(critical.length){buy=0;pawn=0;reasons.unshift(...critical.map(x=>"จุดหยุดรับ: "+x))}
+  buy=roundTo(buy,step);pawn=roundTo(pawn,step);
+  const buyStart=roundTo(buy*.90,step),pawnStart=roundTo(pawn*.90,step);
+  const targetRounded=roundTo(target,step);
+  const margin=roundTo(targetRounded-buy-totalRepair-totalDeduct,step);
+  if(margin<Number(s.minProfit||1500)) requiresApproval.push("กำไรต่ำกว่าเป้าหมายร้าน");
+
+  requiresApproval=[...new Set(requiresApproval)];
+  const approvalValid=Boolean(d.managerApproved&&d.managerName);
+  let decision="รับได้ตามกรอบ",level="good";
+  if(critical.length){decision="ไม่รับ",level="bad"}
+  else if(isUnknown&&comps.length<3){decision="ข้อมูลไม่พอ — ต้องมีราคาเทียบ 3 รายการ",level="bad"}
+  else if(!d.noWater||d.condition==="D"||c.status==="ไม่แนะนำ"){decision="ไม่แนะนำ / รับเฉพาะอะไหล่",level="bad"}
+  else if(buy<1000){decision="ไม่รับ / รับอะไหล่",level="bad"}
+  else if(requiresApproval.length&&!approvalValid){decision="รอผู้จัดการอนุมัติ",level="warn"}
+  else if(requiresApproval.length&&approvalValid){decision="อนุมัติแบบมีเงื่อนไข",level="warn"}
+  else if(margin<Number(s.minProfit||1500)||c.status.includes("เฉพาะ")){decision="รับได้แต่ต้องต่อรอง",level="warn"}
+  else if(c.status==="รับได้"||c.status==="รับได้ตามราคา"){decision="รับได้ตามกรอบ",level="warn"}
+
+  let confidence=35;
+  if(d.model)confidence+=8;if(d.cpu)confidence+=10;if(d.gpu)confidence+=5;if(d.year)confidence+=5;
+  if(d.batteryHealth)confidence+=6;if(comps.length>=3)confidence+=18;if(d.receipt)confidence+=3;
+  if(d.boots&&d.unlocked&&d.ownership)confidence+=5;if(d.osSupport!=="unknown")confidence+=5;
+  confidence=Math.min(96,confidence);if(critical.length)confidence=Math.min(confidence,60);
+  reasons.unshift(`ฐานหมวด: ${c.category}${low&&high?` (${money(low)} – ${money(high)})`:" — ต้องกรอกราคาตลาด"}`);
+  if(requiresApproval.length) reasons.push("ต้องอนุมัติ: "+requiresApproval.join(", "));
+  return {id:editId||("NV-"+Date.now().toString(36).toUpperCase()),createdAt:new Date().toISOString(),createdText:nowText(),data:d,category:c,
+    low,high,avg,buy,buyStart,pawn,pawnStart,target:targetRounded,margin,decision,level,confidence,totalRepair,totalDeduct,reasons,requiresApproval,
+    approvalStatus:requiresApproval.length?(approvalValid?`อนุมัติโดย ${d.managerName}`:"รออนุมัติ"):"อัตโนมัติ"};
+}
+function renderResult(r){
+  lastResult=r;
+  el("decisionBadge").className="decision "+r.level;
+  el("decisionBadge").textContent="● "+r.decision;
+  const name=[r.data.brand,r.data.model].filter(Boolean).join(" ")||"Notebook ไม่ระบุรุ่น";
+  el("machineName").textContent=name;
+  el("machineSub").textContent=[r.data.cpu,r.data.gpu,`${r.data.ram}GB / ${r.data.storage>=1024?(r.data.storage/1024)+"TB":r.data.storage+"GB"}`,r.category.category].filter(Boolean).join(" • ");
+  el("marketRange").textContent=money(r.low)+" – "+money(r.high);
+  el("buyMax").textContent=money(r.buy);
+  el("buyRange").textContent=`ช่วงเปิดราคา ${money(r.buyStart)} – ${money(r.buy)}`;
+  el("pawnMax").textContent=money(r.pawn);
+  el("pawnRange").textContent=`ช่วงเปิดวงเงิน ${money(r.pawnStart)} – ${money(r.pawn)}`;
+  el("targetResale").textContent=money(r.target);
+  el("grossMargin").textContent=money(r.margin);
+  el("confidence").textContent=r.confidence+"%";
+  el("approvalStatus").textContent=r.approvalStatus||"—";
+  el("reasonList").innerHTML=r.reasons.map(x=>`<li>${escapeHtml(x)}</li>`).join("");
+  el("warningBox").textContent=r.level==="bad"
+    ?"มีจุดเสี่ยงสำคัญ ระบบตั้งวงเงินเป็นศูนย์หรือแนะนำให้รับเฉพาะอะไหล่จนกว่าจะตรวจสอบครบ"
+    :"ราคานี้เป็นเพดานเสนอเบื้องต้น ควรเทียบประกาศรุ่นตรงกัน ตรวจเครื่องจริง และตรวจสิทธิ์ความเป็นเจ้าของก่อนรับทุกครั้ง";
+}
+function calculate(){
+  if(!categoryManual) autoDetect(false);
+  const r=calculation();renderResult(r);return r
+}
+function calculateAndScroll(){
+  calculate();
+  if(window.innerWidth<981) el("resultCard").scrollIntoView({behavior:"smooth",block:"start"})
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))
+}
+async function initStorage(){
+  settingsCache=JSON.parse(localStorage.getItem("notebookSettings")||"{}");
+  historyCache=JSON.parse(localStorage.getItem("notebookHistory")||"[]");
+  customModelsCache=JSON.parse(localStorage.getItem("notebookCustomModels")||"[]");
+  try{
+    if(window.__TAURI__?.sql){
+      db=await window.__TAURI__.sql.load("sqlite:notebook-valuation.db");
+      storageMode="sqlite";
+      const rows=await db.select("SELECT payload_json FROM valuations ORDER BY created_at DESC LIMIT 500");
+      historyCache=rows.map(r=>JSON.parse(r.payload_json));
+      const srows=await db.select("SELECT value_json FROM app_settings WHERE key='main' LIMIT 1");
+      if(srows.length)settingsCache=JSON.parse(srows[0].value_json);
+      const crows=await db.select("SELECT payload_json FROM custom_models ORDER BY created_at DESC");
+      customModelsCache=crows.map(r=>JSON.parse(r.payload_json));
+      el("dbIndicator").textContent="● SQLite Desktop";el("dbIndicator").className="db-indicator online";
+    }
+  }catch(err){console.warn("SQLite unavailable, using browser storage",err);}
+}
+async function persistSettings(){
+  localStorage.setItem("notebookSettings",JSON.stringify(settingsCache));
+  if(db)await db.execute("INSERT INTO app_settings(key,value_json,updated_at) VALUES('main',$1,$2) ON CONFLICT(key) DO UPDATE SET value_json=excluded.value_json,updated_at=excluded.updated_at",[JSON.stringify(settingsCache),new Date().toISOString()]);
+}
+async function persistEstimate(r){
+  localStorage.setItem("notebookHistory",JSON.stringify(historyCache.slice(0,500)));
+  if(db)await db.execute("INSERT INTO valuations(id,created_at,payload_json) VALUES($1,$2,$3) ON CONFLICT(id) DO UPDATE SET created_at=excluded.created_at,payload_json=excluded.payload_json",[r.id,r.createdAt,JSON.stringify(r)]);
+}
+async function persistCustomModel(r){
+  const model={id:"CM-"+Date.now().toString(36).toUpperCase(),createdAt:new Date().toISOString(),brand:r.data.brand,model:r.data.model,cpu:r.data.cpu,gpu:r.data.gpu,ram:r.data.ram,storage:r.data.storage,marketLow:r.low,marketHigh:r.high,sourceEstimateId:r.id};
+  customModelsCache.unshift(model);localStorage.setItem("notebookCustomModels",JSON.stringify(customModelsCache));
+  if(db)await db.execute("INSERT INTO custom_models(id,created_at,payload_json) VALUES($1,$2,$3)",[model.id,model.createdAt,JSON.stringify(model)]);
+}
+async function saveEstimate(){
+  const r=calculate();
+  const idx=historyCache.findIndex(x=>x.id===r.id);if(idx>=0)historyCache[idx]=r;else historyCache.unshift(r);
+  historyCache=historyCache.slice(0,500);await persistEstimate(r);
+  if(r.data.saveCustomModel&&r.data.model)await persistCustomModel(r);
+  editId=r.id;renderHistory();toast("บันทึกรายการแล้ว"+(storageMode==="sqlite"?"ใน SQLite":"ในเบราว์เซอร์"));
+}
+function newEstimate(){
+  editId=null;lastResult=null;categoryManual=false;
+  document.querySelectorAll("#page-evaluate input").forEach(i=>{
+    if(i.type==="checkbox")return;
+    if(["repairCost","otherDeduct"].includes(i.id))i.value=0;else i.value="";
+  });
+  el("brand").value="";el("ram").value="8";el("storage").value="256";el("storageType").value="ssd";
+  el("condition").value="B";el("battery").value="normal";el("warranty").value="none";
+  el("osFamily").value="windows";el("osSupport").value="unknown";el("saleSpeed").value="normal";
+  ["charger","originalParts","boots","unlocked","screenPass","keyboardPass","noWater","ownership"].forEach(x=>el(x).checked=true);
+  ["box","receipt","manualMarket","managerApproved","saveCustomModel"].forEach(x=>el(x).checked=false);
+  el("category").value="i5-gen11";applyCategory(false);
+  el("detectedTitle").textContent="ยังไม่ได้ตรวจจับหมวด";
+  el("detectedDesc").textContent="กรอก CPU, GPU และรุ่น แล้วกดตรวจจับอัตโนมัติ";
+  el("decisionBadge").className="decision warn";el("decisionBadge").textContent="● รอข้อมูล";
+  el("machineName").textContent="ยังไม่มีรายการประเมิน";el("machineSub").textContent="กรอกข้อมูลแล้วกด ‘คำนวณราคาประเมิน’";
+  ["marketRange","buyMax","buyRange","pawnMax","pawnRange","targetResale","grossMargin","confidence","approvalStatus"].forEach(x=>el(x).textContent="—");
+  el("reasonList").innerHTML="<li>ระบบจะแสดงเหตุผลหลังคำนวณ</li>";
+}
+function renderDatabase(){
+  const q=(val("dbSearch")||"").toLowerCase();
+  el("dbBody").innerHTML=allPriceData().filter(x=>JSON.stringify(x).toLowerCase().includes(q)).map(x=>{
+    const avg=(x.low+x.high)/2;
+    return `<tr><td><b>${escapeHtml(x.category)}</b><br><span class="hint">${escapeHtml(x.spec||"")}</span></td>
+      <td>${escapeHtml(x.examples||"")}</td><td><span class="status-pill ${statusClass(x.status)}">${escapeHtml(x.status)}</span></td>
+      <td>${x.low&&x.high?money(x.low)+" – "+money(x.high):"ต้องกรอกตลาด"}</td><td>${avg?money(avg*x.buyRate):"—"}</td>
+      <td>${avg?money(avg*x.pawnRate):"—"}</td><td>${escapeHtml(x.risk||"")}</td>
+      <td>${x.source?`<a href="${x.source}" target="_blank" rel="noopener">เปิดแหล่งราคา</a>`:"กรอกตลาดเอง"}</td></tr>`;
+  }).join("");
+}
+function historyList(){return historyCache}
+async function deleteEstimate(id){
+  if(!confirm("ลบรายการนี้หรือไม่?"))return;
+  historyCache=historyCache.filter(x=>x.id!==id);localStorage.setItem("notebookHistory",JSON.stringify(historyCache));
+  if(db)await db.execute("DELETE FROM valuations WHERE id=$1",[id]);renderHistory();toast("ลบรายการแล้ว");
+}
+async function clearHistory(){
+  if(!confirm("ล้างประวัติการประเมินทั้งหมดหรือไม่?"))return;
+  historyCache=[];localStorage.removeItem("notebookHistory");if(db)await db.execute("DELETE FROM valuations");renderHistory();toast("ล้างประวัติแล้ว");
+}
+function renderHistory(){
+  const q=(val("historySearch")||"").toLowerCase(),list=historyList().filter(x=>JSON.stringify(x).toLowerCase().includes(q));
+  el("historyEmpty").style.display=list.length?"none":"block";
+  el("historyBody").innerHTML=list.map(x=>{
+    const name=[x.data.brand,x.data.model].filter(Boolean).join(" ")||"ไม่ระบุรุ่น";
+    return `<tr>
+      <td>${escapeHtml(x.createdText||"")}</td>
+      <td><b>${escapeHtml(name)}</b><br><span class="hint">${escapeHtml(x.data.cpu||"")}</span></td>
+      <td>${escapeHtml(x.category.category)}</td>
+      <td>${escapeHtml(LABELS.condition[x.data.condition]||x.data.condition)}</td>
+      <td>${money(x.low)} – ${money(x.high)}</td>
+      <td>${money(x.buy)}</td><td>${money(x.pawn)}</td>
+      <td><span class="status-pill ${x.level==="good"?"good":x.level==="warn"?"mid":"bad"}">${escapeHtml(x.decision)}</span></td>
+      <td><button class="btn btn-secondary" onclick="loadEstimate('${x.id}')">เปิด</button>
+          <button class="btn btn-danger" onclick="deleteEstimate('${x.id}')">ลบ</button></td>
+    </tr>`
+  }).join("")
+}
+function setCheck(id,v){el(id).checked=Boolean(v)}
+function loadEstimate(id){
+  const x=historyList().find(y=>y.id===id);if(!x)return;
+  editId=x.id;categoryManual=true;const d=x.data;
+  ["brand","model","year","cpu","gpu","ram","storage","storageType","screenSize","osFamily","osSupport","serialNo","category","condition","battery","batteryHealth","cycle","warranty","repairCost","otherDeduct","marketLow","marketHigh","saleSpeed","newPrice","managerName","approvalNote"].forEach(k=>{
+    if(el(k)&&d[k]!==undefined) el(k).value=d[k]
+  });
+  ["charger","box","receipt","originalParts","boots","unlocked","screenPass","keyboardPass","noWater","ownership","manualMarket","managerApproved","saveCustomModel"].forEach(k=>setCheck(k,d[k]));
+  for(let i=1;i<=5;i++)el("comp"+i).value=(d.comps||[])[i-1]||"";applyCategory(true);renderResult(x);showPage("evaluate");window.scrollTo({top:0,behavior:"smooth"});toast("เปิดรายการแล้ว")
+}
+function exportCSV(){
+  const list=historyList();if(!list.length){toast("ยังไม่มีข้อมูลให้ส่งออก");return}
+  const rows=[["วันที่","รหัส","ยี่ห้อ","รุ่น","CPU","GPU","หมวด","สภาพ","ตลาดต่ำ","ตลาดสูง","รับซื้อสูงสุด","จำนำสูงสุด","คำตัดสิน"]];
+  list.forEach(x=>rows.push([x.createdText,x.id,x.data.brand,x.data.model,x.data.cpu,x.data.gpu,x.category.category,LABELS.condition[x.data.condition],x.low,x.high,x.buy,x.pawn,x.decision]));
+  const csv="\ufeff"+rows.map(r=>r.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\n");
+  downloadBlob(csv,"notebook_valuation_history.csv","text/csv;charset=utf-8")
+}
+function exportBackup(){
+  const payload={version:2,exportedAt:new Date().toISOString(),settings:settings(),history:historyList(),customModels:customModelsCache};
+  downloadBlob(JSON.stringify(payload,null,2),"notebook_valuation_backup.json","application/json");toast("ดาวน์โหลดข้อมูลสำรองแล้ว")
+}
+function importBackup(ev){
+  const f=ev.target.files[0];if(!f)return;const reader=new FileReader();
+  reader.onload=async()=>{try{const p=JSON.parse(reader.result);settingsCache=p.settings||{};historyCache=Array.isArray(p.history)?p.history:[];customModelsCache=Array.isArray(p.customModels)?p.customModels:[];
+    await persistSettings();for(const r of historyCache)await persistEstimate(r);loadSettings();renderHistory();toast("นำเข้าข้อมูลสำรองแล้ว");}catch(e){alert("ไฟล์ข้อมูลสำรองไม่ถูกต้อง")}};reader.readAsText(f)
+}
+function downloadBlob(content,name,type){
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));
+  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+function loadSettings(){
+  const s=settings();
+  ["storeName","staffName","rounding","targetMarkup","buyModifier","pawnModifier","minProfit","prepCost","riskReserve"].forEach(k=>{if(el(k))el(k).value=s[k]});
+  el("appTitle").textContent=s.storeName||"Notebook Valuation Desktop";
+}
+async function saveSettings(){
+  settingsCache={storeName:val("storeName")||"Notebook Valuation Desktop",staffName:val("staffName"),rounding:Number(val("rounding")),targetMarkup:Number(val("targetMarkup")),buyModifier:Number(val("buyModifier")),pawnModifier:Number(val("pawnModifier")),minProfit:Number(val("minProfit")),prepCost:Number(val("prepCost")),riskReserve:Number(val("riskReserve"))};
+  await persistSettings();loadSettings();if(lastResult)renderResult(calculation());toast("บันทึกการตั้งค่าแล้ว");
+}
+function showPage(name){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.page===name));
+  el("page-"+name).classList.add("active");
+  if(name==="database")renderDatabase();if(name==="history")renderHistory();
+}
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>showPage(t.dataset.page)));
+["brand","model","cpu","gpu","ram","storage"].forEach(id=>el(id).addEventListener("change",()=>autoDetect(false)));
+async function boot(){
+  await initStorage();
+  populateCategories();loadSettings();newEstimate();renderDatabase();renderHistory();
+}
+boot();
+</script>
+</body>
+</html>
